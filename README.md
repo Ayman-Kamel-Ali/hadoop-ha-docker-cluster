@@ -87,12 +87,12 @@ Both SSH checks should print the remote container hostname. Do not continue to t
 
 ### 3. Create ZooKeeper's data directory and server IDs
 
-Each ZooKeeper server reads its numeric ID from `myid` in the configured data directory. The matching files are checked in under `shared/zookeeper/<node>/myid`.
+Each ZooKeeper server reads its numeric ID from `myid` in the configured data directory. The matching ID files are checked in under `shared/myid-node01`, `shared/myid-node02`, and `shared/myid-node03`.
 
 ```powershell
-docker exec -u root node01 bash -c 'mkdir -p /hadoop/zookeeper && cp /shared/zookeeper/node01/myid /hadoop/zookeeper/myid && touch /hadoop/zookeeper/initialize'
-docker exec -u root node02 bash -c 'mkdir -p /hadoop/zookeeper && cp /shared/zookeeper/node02/myid /hadoop/zookeeper/myid && touch /hadoop/zookeeper/initialize'
-docker exec -u root node03 bash -c 'mkdir -p /hadoop/zookeeper && cp /shared/zookeeper/node03/myid /hadoop/zookeeper/myid && touch /hadoop/zookeeper/initialize'
+docker exec -u root node01 bash -c 'mkdir -p /hadoop/zookeeper && cp /shared/myid-node01 /hadoop/zookeeper/myid && touch /hadoop/zookeeper/initialize'
+docker exec -u root node02 bash -c 'mkdir -p /hadoop/zookeeper && cp /shared/myid-node02 /hadoop/zookeeper/myid && touch /hadoop/zookeeper/initialize'
+docker exec -u root node03 bash -c 'mkdir -p /hadoop/zookeeper && cp /shared/myid-node03 /hadoop/zookeeper/myid && touch /hadoop/zookeeper/initialize'
 ```
 
 The `initialize` marker indicates that these are new, empty ZooKeeper data directories.
