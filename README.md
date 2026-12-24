@@ -9,7 +9,7 @@ This repository defines a five-container Hadoop HA lab. `docker-compose.yml` cre
 | Container | Services |
 | --- | --- |
 | `node01` | NameNode, ResourceManager, ZooKeeper server 1, JournalNode 1, ZKFC |
-| `node02` | Standby NameNode, ResourceManager, ZooKeeper server 2, JournalNode 2, ZKFC |
+| `node02` | NameNode (HA peer), ResourceManager, ZooKeeper server 2, JournalNode 2, ZKFC |
 | `node03` | DataNode, NodeManager, ZooKeeper server 3, JournalNode 3 |
 | `node04` | DataNode, NodeManager |
 | `node05` | DataNode, NodeManager |
@@ -144,14 +144,19 @@ docker exec -u root node01 /shared/hadoop-3.4.2/bin/hdfs dfsadmin -report
 
 The ZooKeeper status output should show one leader and two followers. HDFS should show exactly one NameNode `active` and the other `standby`; the DataNode report should list three live DataNodes.
 
-For a manual NameNode failover, run the command below to move service from `nn1` to `nn2`, then check the states again:
+First check which NameNode is currently `active` with `-getAllServiceState`. Use the command with the active ID first and the standby ID second. For example, if `nn1` is active:
 
 ```powershell
 docker exec -u root node01 /shared/hadoop-3.4.2/bin/hdfs haadmin -failover nn1 nn2
-docker exec -u root node01 /shared/hadoop-3.4.2/bin/hdfs haadmin -getAllServiceState
 ```
 
-After a successful command, `nn2` should be `active` and `nn1` `standby`. The Compose file maps the NameNode web UIs to `http://localhost:9871` and `http://localhost:9872`, and the ResourceManager web UIs to `http://localhost:8081` and `http://localhost:8082`.
+If `nn2` is active instead, reverse the IDs:
+
+```powershell
+docker exec -u root node01 /shared/hadoop-3.4.2/bin/hdfs haadmin -failover nn2 nn1
+```
+
+Check the states again with `-getAllServiceState`. On success, the second ID in the command is now `active` and the first is `standby`. The Compose file maps the NameNode web UIs to `http://localhost:9871` and `http://localhost:9872`, and the ResourceManager web UIs to `http://localhost:8081` and `http://localhost:8082`.
 
 ## Later start and stop
 
